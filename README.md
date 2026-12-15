@@ -158,8 +158,7 @@ smis/
 │   ├── import.php                # import script
 │   ├── check.php                 # connection check
 │   └── seed_demo.sql             # demo seed
-├── school_mis_schema_complete.sql
-└── School_MIS_Master_Sheet.md    # spec sheet
+└── school_mis_schema_complete.sql
 ```
 
 ---
