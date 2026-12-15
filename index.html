@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<!--
+  =====================================================================
+  SMIS - School Management Information System   (FILE: index.html)
+  This file is ONLY the fixed page skeleton:
+    1. Login / Sign-up screen          (#login-screen)
+    2. Main app shell                  (#main-screen): sidebar + top bar + empty <main>
+    3. Notification panel
+  The individual PAGES (Dashboard, Students, Invoices ...) are NOT written here.
+  JavaScript builds each page HTML and puts it inside <main id="main-content">
+  (see js/pages/*.js). Styles are in css/*.css.
+  =====================================================================
+-->
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SMIS - School Management Information System</title>
+  <!-- Offline-ready assets: Tailwind utility engine + Inter web font served locally (no CDN needed on the LAN). -->
+  <script src="js/vendor/tailwind.js"></script>
+  <link rel="stylesheet" href="css/fonts/inter.css">
+  <!-- ===== OUR CSS (one file per part of the UI, see each file header) ===== -->
+  <link rel="stylesheet" href="css/base.css"> <!-- colours, dark theme, reset -->
+  <link rel="stylesheet" href="css/auth.css"> <!-- login/sign-up screen -->
+  <link rel="stylesheet" href="css/layout.css"> <!-- sidebar + top bar -->
+  <link rel="stylesheet" href="css/content.css"> <!-- page headers, toolbars, filters -->
+  <link rel="stylesheet" href="css/cards-tables.css"> <!-- cards, stat boxes, tables -->
+  <link rel="stylesheet" href="css/buttons-badges.css"> <!-- buttons and status badges -->
+  <link rel="stylesheet" href="css/tabs-pills.css"> <!-- tabs and pills -->
+  <link rel="stylesheet" href="css/forms-modals.css"> <!-- forms, errors, popups -->
+  <link rel="stylesheet" href="css/alerts-toasts.css"> <!-- alerts, toasts, notification panel -->
+  <link rel="stylesheet" href="css/responsive.css"> <!-- mobile layout -->
+  <link rel="stylesheet" href="css/print.css"> <!-- print rules -->
+</head>
+<body>
+  <!-- Small pop-up messages (success / error). Filled by UI.toast() in js/core/ui-core.js -->
+  <div id="toast-container"></div>
+  <!-- Dark overlay behind the sidebar on mobile. Click closes the menu -->
+  <div id="sidebar-backdrop" class="sidebar-backdrop" onclick="UI.toggleSidebar(false)"></div>
+
+  <!-- =====================================================================
+       SCREEN 1: LOGIN & SIGN-UP   (logic: js/core/auth.js | style: css/auth.css)
+       Shown first. After a successful login this screen is hidden and
+       #main-screen is shown.
+       ===================================================================== -->
+  <div id="login-screen" class="screen active">
+    <!-- Dark/Light toggle button (UI.toggleTheme in ui-core.js) -->
+    <div class="auth-theme-bar">
+      <button type="button" class="btn btn-sm theme-toggle-btn auth-theme-btn" id="auth-theme-toggle-btn" onclick="UI.toggleTheme()" aria-label="Toggle dark or light mode">
+        <span id="auth-theme-icon" aria-hidden="true"></span>
+        <span id="auth-theme-label">Dark</span>
+      </button>
+    </div>
+
+    <div class="login-card">
+      <h1>SMIS</h1>
+      <p class="subtitle">School Management Information System</p>
+
+      <!-- Tabs that switch between Sign In and Sign Up (Auth.switchTab) -->
+      <div class="auth-tabs">
+        <button type="button" id="tab-login" class="auth-tab active" onclick="Auth.switchTab('login')">Sign In</button>
+        <button type="button" id="tab-signup" class="auth-tab" onclick="Auth.switchTab('signup')">Sign Up</button>
+      </div>
+
+      <!-- Success/error banner for login/sign-up -->
+      <div id="auth-message"></div>
+
+      <!-- SIGN IN FORM: email, password, CAPTCHA, remember me. Button stays disabled until valid (Auth.syncLoginBtn) -->
+      <form id="login-form" onsubmit="Auth.handleLogin(event)" novalidate>
+        <div class="form-group">
+          <label for="login-email">Email Address <span class="req-star">*</span></label>
+          <input type="email" id="login-email" class="form-control" placeholder="name@school.demo" autocomplete="username" oninput="Auth.syncLoginBtn()">
+          <div class="err-text" id="err-login-email">Please enter a valid email address.</div>
+        </div>
+
+        <div class="form-group">
+          <div class="flex items-center justify-between mb-1">
+            <label for="login-password" style="margin-bottom:0;">Password <span class="req-star">*</span></label>
+            <button type="button" class="text-xs text-blue-600 font-semibold hover:underline" onclick="Auth.togglePassword('login-password')">Show / Hide</button>
+          </div>
+          <input type="password" id="login-password" class="form-control" placeholder="Enter your password" autocomplete="current-password" oninput="Auth.syncLoginBtn()">
+          <div class="err-text" id="err-login-password">Password is required.</div>
+        </div>
+
+        <div class="form-group p-3 rounded-lg bg-slate-50 border border-slate-200">
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="login-captcha" style="margin-bottom:0;">CAPTCHA: Solve <strong id="login-captcha-q"></strong> <span class="req-star">*</span></label>
+            <button type="button" class="text-xs text-blue-600 font-semibold hover:underline" onclick="Auth.refreshCaptcha('login')">New</button>
+          </div>
+          <input type="text" id="login-captcha" class="form-control" placeholder="Enter answer" oninput="Auth.syncLoginBtn()">
+          <div class="err-text" id="err-login-captcha">Incorrect CAPTCHA answer.</div>
+        </div>
+
+        <div class="flex items-center justify-between text-xs mb-4 flex-wrap gap-2">
+          <label class="flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" id="login-remember" checked>
+            <span>Keep me signed in</span>
+          </label>
+          <div class="flex items-center gap-3">
+            <button type="button" class="text-blue-600 font-semibold hover:underline" onclick="Auth.openForgotPasswordModal()">Forgot / Reset Password</button>
+          </div>
+        </div>
+
+        <button type="submit" id="login-submit-btn" class="btn btn-primary w-full py-2.5" disabled>Sign In</button>
+      </form>
+
+      <!-- SIGN UP FORM: name, role, email, password + strength bar, confirm, CAPTCHA (Auth.handleSignup) -->
+      <form id="signup-form" class="hidden" onsubmit="Auth.handleSignup(event)" novalidate>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="signup-name">Full Name <span class="req-star">*</span></label>
+            <input type="text" id="signup-name" class="form-control" placeholder="Nadia Mansouri" oninput="Auth.syncSignupBtn()">
+            <div class="err-text" id="err-signup-name">Name must be at least 2 characters.</div>
+          </div>
+          <div class="form-group">
+            <label for="signup-role">Role <span class="req-star">*</span></label>
+            <select id="signup-role" class="form-control">
+              <option value="admin">Administrative Staff</option>
+              <option value="inventory">Inventory Manager</option>
+              <option value="driver">Transport Driver</option>
+              <option value="supplier">External Supplier</option>
+              <option value="principal">School Principal</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="signup-email">Email Address <span class="req-star">*</span></label>
+          <input type="email" id="signup-email" class="form-control" placeholder="user@school.demo" oninput="Auth.syncSignupBtn()">
+          <div class="err-text" id="err-signup-email">Enter a valid, unused email address.</div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="signup-password">Password <span class="req-star">*</span></label>
+            <input type="password" id="signup-password" class="form-control" placeholder="Strong password" oninput="Auth.updateStrength();Auth.syncSignupBtn()">
+            <div class="mt-1.5">
+              <div class="progress-bar"><div id="signup-strength-fill" class="fill" style="width:0%;background:#dc2626;"></div></div>
+              <div id="signup-strength-label" class="text-[11px] text-slate-500 mt-1">8+ chars, upper, lower, digit, symbol</div>
+            </div>
+            <div class="err-text" id="err-signup-password">Must have 8+ chars, A-Z, a-z, 0-9 &amp; symbol.</div>
+          </div>
+          <div class="form-group">
+            <label for="signup-confirm">Confirm Password <span class="req-star">*</span></label>
+            <input type="password" id="signup-confirm" class="form-control" placeholder="Repeat password" oninput="Auth.syncSignupBtn()">
+            <div class="err-text" id="err-signup-confirm">Passwords do not match.</div>
+          </div>
+        </div>
+
+        <div class="form-group p-3 rounded-lg bg-slate-50 border border-slate-200">
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="signup-captcha" style="margin-bottom:0;">CAPTCHA: Solve <strong id="signup-captcha-q"></strong> <span class="req-star">*</span></label>
+            <button type="button" class="text-xs text-blue-600 font-semibold hover:underline" onclick="Auth.refreshCaptcha('signup')">New</button>
+          </div>
+          <input type="text" id="signup-captcha" class="form-control" placeholder="Enter answer" oninput="Auth.syncSignupBtn()">
+          <div class="err-text" id="err-signup-captcha">Incorrect CAPTCHA answer.</div>
+        </div>
+
+        <button type="submit" id="signup-submit-btn" class="btn btn-success w-full py-2.5" disabled>Create Account</button>
+      </form>
+
+      <!-- HELP: shown on the login page. If a user has a problem signing in,
+           clicking the button reveals the Principal's email address. -->
+      <div class="auth-help">
+        <button type="button" class="auth-help-btn" id="auth-help-btn" aria-expanded="false"
+                onclick="Auth.toggleHelp(this)">
+          Need help? Contact the Principal
+        </button>
+        <div class="auth-help-mail" id="auth-help-mail">
+          <span class="auth-help-label">Principal's email</span>
+          <span class="auth-help-email">principal@school.demo</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       SCREEN 2: MAIN APPLICATION  (style: css/layout.css)
+       Shown after login. Three parts: sidebar, top bar, page area.
+       ===================================================================== -->
+  <div id="main-screen" class="screen">
+    <!-- LEFT SIDEBAR: brand, logged-in user, menu links (built per role by UI.renderSidebar), logout -->
+    <aside id="sidebar">
+      <div class="sidebar-brand">SMIS</div>
+      <div class="sidebar-user" id="sidebar-user"></div>
+      <nav class="sidebar-nav" id="sidebar-nav"></nav>
+      <div class="sidebar-footer">
+        <button type="button" class="logout-btn" onclick="Auth.logout()">Logout</button>
+      </div>
+    </aside>
+
+    <div id="content">
+      <!-- TOP BAR: page title, theme toggle, reset demo data, notification bell -->
+      <header class="topbar">
+        <div class="flex items-center gap-3">
+          <button type="button" class="btn btn-outline btn-sm md:hidden" onclick="UI.toggleSidebar()">Menu</button>
+          <h2 id="page-title">Dashboard</h2>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" class="btn btn-outline btn-sm theme-toggle-btn" id="theme-toggle-btn" onclick="UI.toggleTheme()" aria-label="Toggle dark or light mode">
+            <span id="theme-icon" aria-hidden="true"></span>
+            <span id="theme-label">Dark</span>
+          </button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="UI.resetAllData()">Reset Demo Data</button>
+          <!-- HELP & USER GUIDE: opens the role-aware help panel (js/pages/help.js) -->
+          <button type="button" class="btn btn-outline btn-sm theme-toggle-btn" id="help-btn" onclick="UI.toggleHelp()" aria-label="Help and user guide">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+              <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+            <span>Help</span>
+          </button>
+          <button type="button" class="btn btn-outline btn-sm" id="notif-btn" onclick="UI.toggleNotifications()" aria-label="Notifications">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+            </svg>
+            <span id="notif-count">0</span>
+          </button>
+        </div>
+      </header>
+      <!-- PAGE AREA: EMPTY on purpose. UI.navigate() calls a render function from js/pages/*.js
+           (renderDashboard, renderStudents, renderInvoices ...) which fills this element. -->
+      <main id="main-content"></main>
+    </div>
+  </div>
+
+  <!-- NOTIFICATION PANEL: opened by the bell button (js/pages/notifications.js) -->
+  <div class="notification-panel" id="notification-panel">
+    <div class="px-3.5 py-2.5 border-b border-slate-200 flex items-center justify-between font-semibold text-xs">
+      <span>Notifications</span>
+      <button type="button" class="text-blue-600 hover:underline" onclick="UI.markAllRead()">Mark all read</button>
+    </div>
+    <div id="notification-list"></div>
+  </div>
+
+  <!-- HELP & USER GUIDE PANEL: opened by the Help button (js/pages/help.js) -->
+  <div class="help-panel" id="help-panel">
+    <div class="help-header">
+      <span>Help &amp; User Guide</span>
+      <button type="button" class="close-btn" onclick="UI.toggleHelp(false)" aria-label="Close help">&times;</button>
+    </div>
+    <div id="help-body"></div>
+  </div>
+
+  <!-- ===== JAVASCRIPT: ORDER MATTERS. core first, then pages, main last ===== -->
+  <!-- 1) CORE: data, security, login, shared UI helpers -->
+  <script src="js/core/security.js"></script>
+  <script src="js/core/api-client.js"></script>
+  <script src="js/core/api-bridge.js"></script>
+  <script src="js/core/datastore.js"></script>
+  <script src="js/core/auth.js"></script>
+  <script src="js/core/ui-core.js"></script>
+  <!-- 2) PAGES: each file adds its page functions to the UI object -->
+  <script src="js/pages/dashboard.js"></script>
+  <script src="js/pages/students.js"></script>
+  <script src="js/pages/classes-staff.js"></script>
+  <script src="js/pages/planning.js"></script>
+  <script src="js/pages/reports.js"></script>
+  <script src="js/pages/inventory-items.js"></script>
+  <script src="js/pages/stock-movements.js"></script>
+  <script src="js/pages/physical-inventory.js"></script>
+  <script src="js/pages/suppliers.js"></script>
+  <script src="js/pages/purchase-requests.js"></script>
+  <script src="js/pages/rfqs-quotations.js"></script>
+  <script src="js/pages/purchase-orders-deliveries.js"></script>
+  <script src="js/pages/invoices-payments.js"></script>
+  <script src="js/pages/routes.js"></script>
+  <script src="js/pages/trips.js"></script>
+  <script src="js/pages/incidents.js"></script>
+  <script src="js/pages/maintenance.js"></script>
+  <script src="js/pages/vehicle.js"></script>
+  <script src="js/pages/audit.js"></script>
+  <script src="js/pages/notifications.js"></script>
+  <script src="js/pages/help.js"></script>
+  <!-- 3) START-UP: runs when the page has loaded -->
+  <script src="js/main.js"></script>
+</body>
+</html>

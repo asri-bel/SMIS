@@ -1,0 +1,23 @@
+/* ==========================================================
+   FILE: css/print.css
+   PART: PRINT: rules used when exporting/printing
+   ========================================================== */
+
+@media print {
+  #sidebar, .topbar, #toast-container, #notification-panel, #help-panel, .modal-header .close-btn, .modal-footer, .no-print {
+    display: none !important;
+  }
+  body {
+    background: #fff !important;
+  }
+  .modal-overlay {
+    position: static !important;
+    background: transparent !important;
+    padding: 0 !important;
+  }
+  .modal {
+    box-shadow: none !important;
+    max-height: none !important;
+    max-width: 100% !important;
+  }
+}

@@ -1,0 +1,154 @@
+/* ==========================================================
+   FILE: css/auth.css
+   PART: LOGIN / SIGN-UP SCREEN
+   ========================================================== */
+
+#login-screen {
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+  transition: background 0.2s ease;
+}
+
+html[data-theme="dark"] #login-screen {
+  background: linear-gradient(135deg, #070d1a 0%, #0f172a 55%, #172554 100%);
+}
+
+.auth-theme-bar {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 10;
+}
+
+.auth-theme-btn {
+  background: rgba(255, 255, 255, 0.92);
+  color: #0f172a;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  box-shadow: var(--shadow);
+}
+
+.auth-theme-btn:hover {
+  background: #ffffff;
+}
+
+html[data-theme="dark"] .auth-theme-btn {
+  background: rgba(17, 24, 39, 0.9);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+html[data-theme="dark"] .auth-theme-btn:hover {
+  background: var(--row-hover);
+}
+
+.login-card {
+  background: var(--surface);
+  padding: 34px 32px;
+  border-radius: 14px;
+  box-shadow: var(--shadow-lg);
+  border: 1px solid var(--border);
+  width: 100%;
+  max-width: 460px;
+}
+
+.login-card h1 {
+  font-size: 24px;
+  font-weight: 700;
+  text-align: center;
+  color: var(--text);
+  letter-spacing: -0.02em;
+}
+
+.login-card .subtitle {
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 13px;
+  margin-top: 4px;
+  margin-bottom: 22px;
+}
+
+.auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  background: var(--bg);
+  padding: 4px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+}
+
+.auth-tab {
+  padding: 8px 12px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.auth-tab.active {
+  background: var(--surface);
+  color: var(--primary);
+  box-shadow: var(--shadow);
+}
+
+/* Login-page help / contact hint (Auth.toggleHelp) */
+.auth-help {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  text-align: center;
+}
+
+.auth-help-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--subtle-bg);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.auth-help-btn:hover {
+  border-color: var(--primary);
+  background: var(--primary-light);
+  color: var(--primary-dark);
+}
+
+.auth-help-mail {
+  display: none;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 10px;
+  padding: 8px 12px;
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  font-size: 12px;
+}
+
+.auth-help-mail.show {
+  display: flex;
+}
+
+.auth-help-label {
+  color: var(--text-secondary);
+}
+
+.auth-help-email {
+  font-weight: 600;
+  color: var(--text);
+  word-break: break-all;
+}

@@ -1,0 +1,24 @@
+/* ==========================================================
+   FILE: css/responsive.css
+   PART: RESPONSIVE: mobile / tablet (max-width 768px)
+   ========================================================== */
+
+@media (max-width: 768px) {
+  #sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 100;
+    transform: translateX(-100%);
+  }
+  #sidebar.open {
+    transform: translateX(0);
+  }
+  .form-row, .form-row-3 {
+    grid-template-columns: 1fr;
+  }
+  #main-content {
+    padding: 16px;
+  }
+}

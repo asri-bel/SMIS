@@ -1,0 +1,27 @@
+# ---- Environment / secrets ----
+.env
+.env.*
+*.local.php
+
+# ---- Logs & temp ----
+*.log
+logs/
+tmp/
+temp/
+*.tmp
+
+# ---- Dependencies (if ever added) ----
+/vendor/
+/node_modules/
+
+# ---- OS / IDE ----
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# ---- Local DB dumps / backups ----
+*.sql.gz
+*.dump
+backup/
