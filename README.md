@@ -174,4 +174,4 @@ smis/
 
 ## License
 
-Not specified yet — add a `LICENSE` file if needed.
+No license specified.
